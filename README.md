@@ -153,12 +153,14 @@ docs/ SOURCE_REGISTER.md  LIVE_SOURCE_TEST.md  ANNOTATION_GUIDELINES.md
       NETWORK_HANDOFF.md  DATA_MANAGEMENT.md  DELIVERY_STATUS.md
 ```
 
-This workspace started without Git metadata. Work is on
-`feature/assignment1-vertical-slice`; readable local commits record the audit and
-implementation. Git was found at `C:\Program Files\Git\cmd\git.exe` but is absent
-from PATH here. A remote has not been configured or published. For team use, create
-the approved shared remote, grant teacher/TA access, push the branch and review before
-merging. Each teammate uses their own local PyCharm interpreter and checkout.
+The private shared repository is
+[RyanMatahari/bzk-open-data-intelligence](https://github.com/RyanMatahari/bzk-open-data-intelligence).
+`origin` points to its HTTPS clone URL. `main` contains the demonstrator; the original
+`feature/assignment1-vertical-slice` branch is retained. Readable commits record the
+audit, implementation and repository handoff. Git was found at
+`C:\Program Files\Git\cmd\git.exe` but is absent from PATH here. Grant teammates and
+teacher/TA access separately, and use feature branches plus review for future changes.
+Each teammate uses their own local PyCharm interpreter and checkout.
 
 Excluded: national crawling, social media, LLM matching, hosting, automated gap claims,
 advanced graph analysis and unverified reuse collection. University/group code licence

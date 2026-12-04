@@ -20,7 +20,7 @@ research validation and external course deliverables remain outstanding.
 | Independent annotation templates, protocol and metrics | IMPLEMENTED / OFFLINE TESTED with synthetic labels; actual human agreement/precision/F1/P@5 NOT EVALUATED |
 | Deterministic offline fixture demo and report | IMPLEMENTED / OFFLINE TESTED, byte-comparison regression |
 | Full local-source demonstration | IMPLEMENTED / TESTED from fetched snapshots and manual excerpts; exact source links/dates retained |
-| Git collaboration | Local feature branch and commits IMPLEMENTED; shared remote/PR/push UNCONFIGURED / UNTESTED |
+| Git collaboration | IMPLEMENTED: private GitHub repository RyanMatahari/bzk-open-data-intelligence, origin configured, main and feature branch published; PR/collaborator/teacher access not configured |
 | Python 3.11 / other operating systems | Code target supported; runtime/install UNTESTED |
 | BZK choice of topic, interviews, independent raters, teacher access | HUMAN FOLLOW-UP, not completed by this build |
 
@@ -93,8 +93,9 @@ fields and cluster IDs, filter inferred and verified layers separately.
    PDFs/spans visually, assess requirement slots and resource fitness, then evaluate a
    frozen held-out sample. Current sample has only seven clusters and cannot meet the
    aspirational 10+ independently sourced document target.
-5. Confirm BZK's domain and decision owner; arrange consented stakeholder interview,
-   shared Git remote and teacher/TA access. None is invented or claimed complete.
+5. Confirm BZK's domain and decision owner; arrange consented stakeholder interview
+   and grant teammate/teacher/TA access to the private shared Git repository. Those
+   access grants and stakeholder work remain pending.
 
 No further technical blocker prevents the offline Assignment 1 demonstrator. Scalable
 collection, semantic NLP, hosting and network analytics remain outside this handoff.

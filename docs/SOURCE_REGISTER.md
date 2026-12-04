@@ -6,7 +6,8 @@ no README, adapters, pilot datasets, tests or Git metadata found. `main.py` reta
 Python 3.12.10 exists at `.venv/Scripts/python.exe`; Python and Git are not on PATH.
 No ancestor AGENTS.md found. Prior air-quality pilot mentioned in plan is absent.
 Git was subsequently found at `C:/Program Files/Git/cmd/git.exe`; a local repository
-and feature branch were initialized. No shared remote is configured.
+and feature branch were initialized. Subsequently, the user requested a GitHub
+repository: private `RyanMatahari/bzk-open-data-intelligence` is configured as origin.
 
 Evidence labels: **DOCS** = official documentation read; **LIVE** = actual HTTP
 response recorded; **UNVERIFIED** = not established. A successful HTTP status does
