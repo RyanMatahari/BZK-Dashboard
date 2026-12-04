@@ -1,0 +1,100 @@
+{
+  "value": [
+    {
+      "Id": "66c2de1c-e0d8-46b6-b937-ead956d94fb2",
+      "Soort": "Schriftelijke vragen",
+      "GestartOp": "2025-05-20T00:00:00+02:00",
+      "Verwijderd": false,
+      "Document": [
+        {
+          "Id": "9a62a26e-e9db-4f01-9563-285f0f4918c2",
+          "Soort": "Schriftelijke vragen",
+          "Datum": "2025-05-20T00:00:00+02:00",
+          "Verwijderd": false,
+          "ContentType": "application/pdf",
+          "#TK.DA.GGM.OData.Resource": {
+            "title": "Resource",
+            "target": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Document(9a62a26e-e9db-4f01-9563-285f0f4918c2)/TK.DA.GGM.OData.Resource()"
+          }
+        }
+      ]
+    },
+    {
+      "Id": "4e6dfdda-4fbc-4a2a-9274-f123032327ff",
+      "Soort": "Schriftelijke vragen",
+      "GestartOp": "2020-11-12T00:00:00+01:00",
+      "Verwijderd": false,
+      "Document": [
+        {
+          "Id": "b1b80a77-5142-43da-8f6c-2a2a5a99ddbe",
+          "Soort": "Schriftelijke vragen",
+          "Datum": "2020-11-12T00:00:00+01:00",
+          "Verwijderd": false,
+          "ContentType": "application/pdf",
+          "#TK.DA.GGM.OData.Resource": {
+            "title": "Resource",
+            "target": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Document(b1b80a77-5142-43da-8f6c-2a2a5a99ddbe)/TK.DA.GGM.OData.Resource()"
+          }
+        }
+      ]
+    },
+    {
+      "Id": "2fa57e19-16d5-4542-8e93-2fcdc1f2a2be",
+      "Soort": "Schriftelijke vragen",
+      "GestartOp": "2020-06-16T00:00:00+02:00",
+      "Verwijderd": false,
+      "Document": [
+        {
+          "Id": "971237e5-8df2-4412-bc87-3b1ad5c948b9",
+          "Soort": "Schriftelijke vragen",
+          "Datum": "2020-06-16T00:00:00+02:00",
+          "Verwijderd": false,
+          "ContentType": "application/pdf",
+          "#TK.DA.GGM.OData.Resource": {
+            "title": "Resource",
+            "target": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Document(971237e5-8df2-4412-bc87-3b1ad5c948b9)/TK.DA.GGM.OData.Resource()"
+          }
+        }
+      ]
+    },
+    {
+      "Id": "ff2a9769-f93f-44e7-bb88-4dd525c51a6c",
+      "Soort": "Schriftelijke vragen",
+      "GestartOp": "2020-03-27T00:00:00+01:00",
+      "Verwijderd": false,
+      "Document": [
+        {
+          "Id": "cc47e4c9-0d20-48ee-b3c0-af0aea95c6c2",
+          "Soort": "Schriftelijke vragen",
+          "Datum": "2020-03-27T00:00:00+01:00",
+          "Verwijderd": false,
+          "ContentType": "application/pdf",
+          "#TK.DA.GGM.OData.Resource": {
+            "title": "Resource",
+            "target": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Document(cc47e4c9-0d20-48ee-b3c0-af0aea95c6c2)/TK.DA.GGM.OData.Resource()"
+          }
+        }
+      ]
+    },
+    {
+      "Id": "2a83f6fa-3c50-4c30-b80e-f4809d14b05c",
+      "Soort": "Schriftelijke vragen",
+      "GestartOp": "2019-06-25T00:00:00+02:00",
+      "Verwijderd": false,
+      "Document": [
+        {
+          "Id": "4c5f773b-0664-4b5d-8642-7c38a3536545",
+          "Soort": "Schriftelijke vragen",
+          "Datum": "2019-06-25T00:00:00+02:00",
+          "Verwijderd": false,
+          "ContentType": "application/pdf",
+          "#TK.DA.GGM.OData.Resource": {
+            "title": "Resource",
+            "target": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Document(4c5f773b-0664-4b5d-8642-7c38a3536545)/TK.DA.GGM.OData.Resource()"
+          }
+        }
+      ]
+    }
+  ],
+  "fixture_notes": "Projection of actual v4 response; retrieved 2026-12-04; full raw hash and URLs in audit report"
+}
