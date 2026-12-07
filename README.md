@@ -168,7 +168,7 @@ docs/ SOURCE_REGISTER.md  LIVE_SOURCE_TEST.md  ANNOTATION_GUIDELINES.md
 ```
 
 The private shared repository is
-[RyanMatahari/bzk-open-data-intelligence](https://github.com/RyanMatahari/bzk-open-data-intelligence).
+[RyanMatahari/BZK-Dashboard](https://github.com/RyanMatahari/BZK-Dashboard).
 `origin` points to its HTTPS clone URL. The upgrade is developed on
 `feature/complete-research-workflow`; select that branch until its PR is merged.
 The original `feature/assignment1-vertical-slice` branch is retained. Commits record the

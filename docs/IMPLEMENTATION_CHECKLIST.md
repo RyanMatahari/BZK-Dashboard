@@ -14,7 +14,7 @@ Implementation backlog, in order:
 - [x] Import validated reviewer decisions and export distinct reviewed-support edges/reports.
 - [x] Provide source-diverse annotation sampling and complete metrics/error reporting.
 - [x] Validate end-to-end commands, fresh installation, offline regression tests and bounded live checks.
-- [ ] Document remaining external dependencies, publish code branch and handoff commands.
+- [x] Document remaining external dependencies, publish code branch and handoff commands.
 
 Acceptance: existing source text/provenance stays immutable; reruns cannot destroy
 labels; reviewed records are tied to frozen input hashes; predictions and reviews

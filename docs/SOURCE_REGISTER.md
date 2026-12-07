@@ -7,7 +7,8 @@ Python 3.12.10 exists at `.venv/Scripts/python.exe`; Python and Git are not on P
 No ancestor AGENTS.md found. Prior air-quality pilot mentioned in plan is absent.
 Git was subsequently found at `C:/Program Files/Git/cmd/git.exe`; a local repository
 and feature branch were initialized. Subsequently, the user requested a GitHub
-repository: private `RyanMatahari/bzk-open-data-intelligence` is configured as origin.
+repository: initially `RyanMatahari/bzk-open-data-intelligence`, subsequently renamed
+by the owner to private `RyanMatahari/BZK-Dashboard`, now configured as origin.
 
 Evidence labels: **DOCS** = official documentation read; **LIVE** = actual HTTP
 response recorded; **UNVERIFIED** = not established. A successful HTTP status does

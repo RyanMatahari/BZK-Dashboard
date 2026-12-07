@@ -19,7 +19,7 @@ research accuracy.
 | Attribution-preserving imports | CKAN snapshot/CSV/JSONL and manual request fields covered by offline tests; no unverified HTML scraper |
 | Human correction/support lifecycle | End-to-end synthetic regression tests cover actual CSV import, audit history, source preservation, support edges and reports |
 | Independent performance | **NOT EVALUATED**: no independent rater data supplied; blank sheets yield null metrics |
-| GitHub matrix | Workflow added for Windows/Linux, Python 3.11/3.12; consult actual Actions results before claiming remote checks passed |
+| GitHub matrix | All four Windows/Ubuntu × Python 3.11/3.12 jobs passed, including offline tests, demo and artifact verification; [observed run](https://github.com/RyanMatahari/BZK-Dashboard/actions/runs/47758578381) |
 
 Tests disable sockets and use explicitly synthetic judgments where a reviewed
 relationship is needed. Test success is software verification, not empirical precision.
@@ -78,6 +78,11 @@ Run `demo --offline`, open `outputs/demo_v2/report.html`, then use USER_GUIDE.md
 imports, annotation, review and evaluation. Full commands and actual tree are in README.
 Original supplied files and v0.1 evidence remain preserved; current code lives under
 `src/bzk_ogd`. Read NETWORK_HANDOFF.md before importing the typed JSONL files.
+
+Published upgrade: [pull request 1](https://github.com/RyanMatahari/BZK-Dashboard/pull/1)
+on `feature/complete-research-workflow`. The separately staged local prototype PDF
+was inspected for alignment and retained locally with its original contents/staging;
+it is not part of the final software commit.
 
 The network teammate receives frozen nodes/edges, reviewed support nodes/edges,
 requirement outcomes, review decisions and parent/run IDs. Candidate similarity,
