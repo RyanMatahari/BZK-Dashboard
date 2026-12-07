@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 import httpx
 
 from .models import Failure
-from .storage import immutable_write
+from .storage import atomic_write, immutable_write
 
 
 class SourceError(RuntimeError):
@@ -29,9 +29,12 @@ class PolicyBlocked(RuntimeError):
 class Fetcher:
     def __init__(self, cache_dir: Path, *, offline: bool = False,
                  transport: httpx.BaseTransport | None = None, interval: float = 1.0,
-                 sleep=time.sleep):
+                 sleep=time.sleep, refresh: bool = False):
+        if offline and refresh:
+            raise ValueError("offline and refresh are mutually exclusive")
         self.cache_dir = cache_dir
         self.offline = offline
+        self.refresh = refresh
         self.interval = interval
         self.sleep = sleep
         self.last_request = 0.0
@@ -53,7 +56,7 @@ class Fetcher:
         exact = str(request.url)
         key = hashlib.sha256(exact.encode()).hexdigest()
         index = self.cache_dir / "requests" / f"{key}.json"
-        if index.exists():
+        if index.exists() and not self.refresh:
             meta = json.loads(index.read_text(encoding="utf-8"))
             body = (self.cache_dir / "blobs" / meta["sha256"]).read_bytes()
             if hashlib.sha256(body).hexdigest() != meta["sha256"]:
@@ -101,7 +104,12 @@ class Fetcher:
                     meta = {"url": exact, "status": status, "retrieved_at_utc": now,
                             "content_type": response.headers.get("Content-Type", ""), "sha256": sha}
                     immutable_write(self.cache_dir / "blobs" / sha, payload)
-                    immutable_write(index, json.dumps(meta, sort_keys=True).encode())
+                    if index.exists():
+                        previous = index.read_bytes()
+                        immutable_write(self.cache_dir / "observations" / key / (hashlib.sha256(previous).hexdigest() + ".json"), previous)
+                    encoded = json.dumps(meta, sort_keys=True).encode()
+                    immutable_write(self.cache_dir / "observations" / key / (hashlib.sha256(encoded).hexdigest() + ".json"), encoded)
+                    atomic_write(index, encoded)
                     return payload, meta
             except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError) as exc:
                 self.events.append({"url": exact, "status": None, "error": type(exc).__name__, "retrieved_at_utc": now})

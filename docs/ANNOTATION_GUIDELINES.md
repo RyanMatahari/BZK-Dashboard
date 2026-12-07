@@ -1,8 +1,10 @@
-# Independent annotation protocol (v0.1)
+# Independent annotation protocol (v0.2)
 
 Status: workflow implemented, **no independent labels collected**. Synthetic test
 cases test code behaviour; they are not human evaluation. Do not tune on held-out
 labels. Use full Unicode text; offsets address the saved extracted-text snapshot.
+Use `sample --run RUN --output PACKET` to execute the cluster/duplicate-safe selection
+and split procedure. All annotation rows include a frozen run_id; do not edit it.
 
 ## Unit, source diversity and sampling
 
@@ -101,8 +103,9 @@ candidate universe. No metric or agreement is a confidence probability.
 Output: per-class precision/recall/F1 and support, confusion matrices, label coverage,
 two-rater percent agreement and Cohen's kappa (null if undefined), and Precision@5
 with explicit denominators. Blank sheets yield NOT_EVALUATED and null metrics.
-Requirement-slot sheets support manual exact/partial comparison; automated slot
-agreement scoring is not implemented. Store annotations locally outside Git pending
+Requirement-slot scoring now computes exact normalized agreement and annotation counts;
+partial semantic agreement remains a separate manual judgment. Human-corrected runs
+cannot serve as prediction accuracy evidence. Store annotations locally outside Git pending
 team data-governance review.
 
 ## Error examples (not ground-truth performance labels)
@@ -113,8 +116,8 @@ team data-governance review.
 | Synthetic: “Hoe is de NO2 concentratie in Rotterdam veranderd tussen 2020 en 2025?” | D2/S2; trend, no causal attribution |
 | Synthetic: “De luchtkwaliteit in Nederland baart mij zorgen.” | D1/S2; thematic only, no requirement or gap |
 | Synthetic: “Bedankt voor de koffie.” | D0/S0 |
-| Authentic fixture TK 2019 question mentioning Technische Universiteit Eindhoven | City-name rule can wrongly infer geography from an institution; contextual false-positive risk |
-| Authentic TK 2025 question asking to give TNO a role in monitoring | Policy-action request can trigger D2 through “effect”/indicator words; likely false positive, needs independent review |
+| Authentic fixture TK 2019 question mentioning Technische Universiteit Eindhoven | v0.2 excludes recognized institution-name cities; other contextual place mentions still need review |
+| Authentic TK 2025 question asking to give TNO a role in monitoring | v0.2 action-request guard addresses this failure pattern; complex compound questions still need independent review |
 | Authentic TK 2020 question confirming an air-quality/health relationship | May be D2 despite not requesting a dataset; causal evidence often requires multiple datasets/study design |
 | Authentic manual request 2018-1672, “Jaargemiddelde luchtkwaliteit per postcode” | Request field supplies explicit-demand context; portal answer reports a format/granularity limitation, not proof of nationally missing data |
 

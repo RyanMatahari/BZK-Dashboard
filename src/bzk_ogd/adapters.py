@@ -47,7 +47,7 @@ def extract_pdf(body: bytes) -> tuple[str, str]:
 
 
 class TweedeKamerAdapter:
-    def __init__(self, fetcher: Fetcher, base: str = TK_V4):
+    def __init__(self, fetcher: Fetcher, base: str = TK_V5):
         if base not in (TK_V4, TK_V5):
             raise ValueError("use a documented TK service root")
         self.fetcher, self.base = fetcher, base
@@ -135,7 +135,9 @@ class TweedeKamerAdapter:
         url = self.base + f"/Document({identifier})"
         resource = (document.get("#TK.DA.GGM.OData.Resource") or {}).get("target")
         # /resource is an officially documented operation, used if full metadata lacks a target.
-        resource = resource or url + "/resource"
+        # The advertised function URL returned 404 in the v5 audit. The documented
+        # /resource operation was then independently live-tested (200 PDF).
+        resource = url + "/resource" if self.base == TK_V5 else resource or url + "/resource"
         if not resource.startswith(url + "/"):
             raise self.fetcher.fail(resource, "UNSAFE_RESOURCE", "resource not attached to linked document")
         raw, meta = self.fetcher.get(resource)
@@ -153,7 +155,7 @@ class TweedeKamerAdapter:
                         raw_text_sha256=digest(text), resource_sha256=meta["sha256"],
                         extraction_method="pdf_text", extraction_notes=notes,
                         licence_notes="Official public parliamentary document; per-resource redistribution licence unverified; full raw text kept local",
-                        access_notes="Documented public API GET; bounded fetch; no HTML crawl; robots endpoint returned 500 during audit",
+                        access_notes="Documented public API GET; bounded fetch; no HTML crawl; selected service root=" + self.base,
                         acquisition="live_api")
 
     def collect(self, **kwargs) -> tuple[list[Document], list]:
@@ -188,7 +190,7 @@ def normalize_dataset(row: dict, retrieved_at: str, metadata_url: str) -> Datase
         raise ValueError("catalogue resource must be an object")
     tags = tuple(t["name"] for t in row.get("tags", []) if isinstance(t, dict) and t.get("name"))
     projected = dict(dataset_id="catalog:" + row["id"], external_id=row["id"],
-                     catalogue_url="https://data.overheid.nl/dataset/" + row.get("name", row["id"]),
+                     catalogue_url="https://data.overheid.nl/dataset/" + (row.get("name") or row["id"]),
                      metadata_url=metadata_url, title=row["title"], description=row.get("notes") or "",
                      tags=tags, publisher=organization.get("title") or row.get("publisher"),
                      publisher_identifier=row.get("publisher") or organization.get("id"),

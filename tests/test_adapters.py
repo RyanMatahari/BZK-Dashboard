@@ -96,7 +96,7 @@ def test_actual_sanitized_odata_schema_and_continuation(tmp_path):
         assert "GestartOp ge 2020-01-01T00:00:00Z" in request.url.params["$filter"]
         return httpx.Response(200, json={"value": actual["value"][:1], "@odata.nextLink": TK_V4 + "/Zaak?$skiptoken=test"})
     f = fetcher(tmp_path, handler)
-    rows = TweedeKamerAdapter(f).discover(limit=3, since="2020-01-01")
+    rows = TweedeKamerAdapter(f, TK_V4).discover(limit=3, since="2020-01-01")
     assert len(rows) == 3 and len(calls) == 3
     assert rows[0]["Document"][0]["Soort"] == "Schriftelijke vragen"
     f.close()
@@ -108,7 +108,7 @@ def test_deleted_records_and_missing_references(tmp_path):
             return httpx.Response(200, content=SCHEMA)
         return httpx.Response(200, json={"value": [{"Id": "deleted", "Verwijderd": True}, {"Id": "case", "Document": []}]})
     f = fetcher(tmp_path, handler)
-    docs, failures = TweedeKamerAdapter(f).collect(limit=5)
+    docs, failures = TweedeKamerAdapter(f, TK_V4).collect(limit=5)
     assert docs == [] and len(failures) == 1
     assert failures[0].code == "MISSING_REFERENCE"
     f.close()
@@ -117,14 +117,14 @@ def test_deleted_records_and_missing_references(tmp_path):
 def test_cross_origin_continuation_is_rejected(tmp_path):
     f = fetcher(tmp_path, lambda r: httpx.Response(200, json={"value": [], "@odata.nextLink": "https://example.invalid/steal"}))
     with pytest.raises(SourceError, match="UNSAFE_CONTINUATION"):
-        list(TweedeKamerAdapter(f).pages(TK_V4 + "/Zaak"))
+        list(TweedeKamerAdapter(f, TK_V4).pages(TK_V4 + "/Zaak"))
     f.close()
 
 
 def test_pagination_loop_is_bounded(tmp_path):
     f = fetcher(tmp_path, lambda r: httpx.Response(200, json={"value": [], "@odata.nextLink": TK_V4 + "/Zaak"}))
     with pytest.raises(SourceError, match="PAGINATION_LOOP"):
-        list(TweedeKamerAdapter(f).pages(TK_V4 + "/Zaak"))
+        list(TweedeKamerAdapter(f, TK_V4).pages(TK_V4 + "/Zaak"))
     f.close()
 
 
