@@ -149,10 +149,10 @@ def test_matching_explanation_and_constraint_unknowns():
     assert all(m.shared_terms and all(v.startswith("UNKNOWN") for v in m.constraint_fit.values()) for m in matches)
 
 
-def test_empty_run_overwrites_tables_and_preserves_headers(tmp_path):
+def test_different_inputs_cannot_replace_frozen_run(tmp_path):
     from bzk_ogd.pipeline import run_pipeline
     offline_demo(tmp_path)
-    run_pipeline([], [], tmp_path)
-    assert (tmp_path / "questions.jsonl").read_text() == ""
-    assert len((tmp_path / "questions.csv").read_text().splitlines()) == 1
+    with pytest.raises(ValueError, match="new output directory"):
+        run_pipeline([], [], tmp_path)
+    assert (tmp_path / "questions.jsonl").read_text() != ""
     assert "demand_label" in (tmp_path / "annotation_questions_rater_A.csv").read_text()

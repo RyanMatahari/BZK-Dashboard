@@ -16,7 +16,7 @@ not establish permission, correctness of extracted text, or dataset suitability.
 | Source / claim | Status / official reference | Operational decision |
 |---|---|---|
 | TK OData and paging, max default 250 | DOCS: https://opendata.tweedekamer.nl/documentatie/odata-api | Bounded Zaak discovery; follow continuation links, cap pages |
-| v4 replaced by v5; GestartOp becomes Datum | DOCS: https://opendata.tweedekamer.nl/nieuws/nieuwe-versie-odata-api ; LIVE: both schemas/discovery respond | v4 returned five working PDFs. One advertised v5 resource returned 404. Keep explicit v4 default; migration unresolved; no silent fallback |
+| v4 replaced by v5; GestartOp becomes Datum | DOCS: https://opendata.tweedekamer.nl/nieuws/nieuwe-versie-odata-api ; LIVE: both schemas/discovery respond | v0.2 defaults to v5 with documented /resource: ten PDFs succeeded, plus a fresh two-document check on 2026-12-07. The advertised function URL historically returned 404. See LIVE_SOURCE_TEST_V2.md; freshness is not assumed |
 | Zaak relates to Document | DOCS: https://opendata.tweedekamer.nl/documentatie/zaak and https://opendata.tweedekamer.nl/documentatie/document | Fetch only linked written-question documents; never use subject as question wording |
 | API does not search full document contents | DOCS: https://opendata.tweedekamer.nl/veelgestelde-vraag/de-inhoud-van-documenten-die-bij-de-data-horen-doorzoekbaar-met-de-apis | Download permitted official resources; extraction failure is a blocker |
 | TK access/redistribution | DOCS: https://opendata.tweedekamer.nl/disclaimer ; exact licence for each resource UNVERIFIED | Keep full raw text local; publish only minimal nonpersonal fixtures after inspection; record notes |

@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-VERSION = "bzk-ogd/0.1.0"
+VERSION = "bzk-ogd/0.2.0"
 
 
 def digest(text: str) -> str:
@@ -54,9 +54,18 @@ class Document(FrozenModel):
     licence_notes: str
     access_notes: str
     acquisition: Literal["live_api", "manual_excerpt", "illustrative"]
+    source_fields: tuple[dict[str, str], ...] = ()
 
     @model_validator(mode="after")
     def check_provenance(self):
+        from urllib.parse import urlparse
+        if not all(value.strip() for value in (self.document_id, self.external_id, self.source_name, self.source_cluster_id)):
+            raise ValueError("source identifiers and cluster must not be blank")
+        for url in (self.canonical_url, self.content_url):
+            parsed = urlparse(url)
+            if parsed.scheme not in ("https", "http") or not parsed.netloc:
+                raise ValueError("source references must be public HTTP(S) URLs")
+        datetime.fromisoformat(self.published_at.replace("Z", "+00:00"))
         if digest(self.text_original) != self.raw_text_sha256:
             raise ValueError("source text checksum mismatch")
         if not self.text_original.strip():
@@ -80,6 +89,9 @@ class Question(FrozenModel):
     rule_reasons: tuple[str, ...]
     review_state: Literal["HUMAN_REVIEW_REQUIRED"] = "HUMAN_REVIEW_REQUIRED"
     extractor_version: str = VERSION
+    domain: str = "unknown"
+    interpretation_origin: Literal["rule", "human"] = "rule"
+    interpretation_reviewer: str | None = None
 
 
 class Requirement(FrozenModel):
@@ -99,6 +111,13 @@ class Requirement(FrozenModel):
     inference_label: Literal["RULE_BASED_INFERENCE"] = "RULE_BASED_INFERENCE"
     evidence_locator: str
     review_state: Literal["HUMAN_REVIEW_REQUIRED"] = "HUMAN_REVIEW_REQUIRED"
+    statistic: str | None = None
+    relationship: str | None = None
+    qualifiers: tuple[str, ...] = ()
+    inference_reasons: tuple[str, ...] = ()
+    slot_evidence: tuple[dict, ...] = ()
+    interpretation_origin: Literal["rule", "human"] = "rule"
+    interpretation_reviewer: str | None = None
 
 
 class Dataset(FrozenModel):
@@ -122,6 +141,8 @@ class Dataset(FrozenModel):
 
     @model_validator(mode="after")
     def check_projection(self):
+        if self.retrieved_at_utc.utcoffset() is None or self.retrieved_at_utc.utcoffset().total_seconds() != 0:
+            raise ValueError("catalogue retrieval time must be UTC aware")
         if self.metadata_projection_sha256:
             projection = self.model_dump(mode="json", exclude={"metadata_projection_sha256"})
             import json
@@ -140,12 +161,26 @@ class Match(FrozenModel):
     shared_terms: tuple[str, ...]
     constraint_fit: dict[str, str]
     review_state: Literal["HUMAN_REVIEW_REQUIRED"] = "HUMAN_REVIEW_REQUIRED"
+    constraint_evidence: dict[str, str] = {}
 
 
 class Resolution(FrozenModel):
     requirement_id: str
     state: Literal["UNRESOLVED_IN_CATALOG", "HUMAN_REVIEW_REQUIRED"]
     candidate_count: int = Field(ge=0)
+
+
+class RequirementOutcome(FrozenModel):
+    """Keep retrieval abstention separate from subsequent actual reviewer decisions."""
+    requirement_id: str
+    question_id: str
+    source_cluster_id: str
+    source_url: str
+    retrieval_state: Literal["UNRESOLVED_IN_CATALOG", "HUMAN_REVIEW_REQUIRED"]
+    human_status: Literal["PENDING", "REVIEWED_USABLE", "PARTIAL_SUPPORT", "INSUFFICIENT_INFORMATION", "REVIEWED_NOT_USABLE"]
+    usable_dataset_ids: tuple[str, ...] = ()
+    review_ids: tuple[str, ...] = ()
+    next_action: str
 
 
 class Failure(FrozenModel):
@@ -161,6 +196,7 @@ EdgeType = Literal[
     "DOCUMENT_CONTAINS_QUESTION", "QUESTION_IMPLIES_REQUIREMENT",
     "REQUIREMENT_POSSIBLY_SUPPORTED_BY_DATASET", "PUBLISHER_PUBLISHES_DATASET",
     "REUSE_ARTIFACT_VERIFIED_USES_DATASET",
+    "REQUIREMENT_SUPPORTED_BY_DATASET",
 ]
 
 
@@ -169,7 +205,7 @@ class Edge(FrozenModel):
     source_id: str
     target_id: str
     edge_type: EdgeType
-    evidence_kind: Literal["observed", "inferred", "catalog_metadata", "verified_usage"]
+    evidence_kind: Literal["observed", "inferred", "catalog_metadata", "verified_usage", "human_assessed_support"]
     evidence_url: str
     evidence_locator: str
     extractor_version: str = VERSION
@@ -180,17 +216,23 @@ class Edge(FrozenModel):
     usage_evidence_excerpt: str | None = None
     usage_evidence_sha256: str | None = None
     exact_dataset_identifier: str | None = None
+    review_id: str | None = None
 
     @model_validator(mode="after")
     def enforce_semantics(self):
         expected = {"DOCUMENT_CONTAINS_QUESTION": "observed", "QUESTION_IMPLIES_REQUIREMENT": "inferred",
                     "REQUIREMENT_POSSIBLY_SUPPORTED_BY_DATASET": "inferred",
                     "PUBLISHER_PUBLISHES_DATASET": "catalog_metadata",
-                    "REUSE_ARTIFACT_VERIFIED_USES_DATASET": "verified_usage"}
+                    "REUSE_ARTIFACT_VERIFIED_USES_DATASET": "verified_usage",
+                    "REQUIREMENT_SUPPORTED_BY_DATASET": "human_assessed_support"}
         if self.evidence_kind != expected[self.edge_type]:
             raise ValueError("edge type and evidence kind disagree")
         if self.evidence_kind == "inferred" and self.review_state != "HUMAN_REVIEW_REQUIRED":
             raise ValueError("candidate inference cannot be exported as verified")
+        if self.evidence_kind == "human_assessed_support":
+            if not all([self.reviewer, self.verified_at, self.review_id, self.evidence_url,
+                        self.evidence_locator, self.review_state == "VERIFIED"]):
+                raise ValueError("reviewed support requires a dated reviewer decision and exact evidence")
         if self.edge_type == "REUSE_ARTIFACT_VERIFIED_USES_DATASET":
             if not all([self.reviewer, self.verified_at, self.usage_evidence_excerpt,
                         self.usage_evidence_sha256, self.exact_dataset_identifier,
@@ -200,4 +242,29 @@ class Edge(FrozenModel):
                 raise ValueError("usage evidence checksum mismatch")
             if self.exact_dataset_identifier not in self.usage_evidence_excerpt:
                 raise ValueError("usage excerpt must contain the exact dataset identifier")
+        return self
+
+
+class ReviewDecision(FrozenModel):
+    """A human assertion attached to one immutable run, not an algorithmic label."""
+    review_id: str
+    run_id: str
+    entity_type: Literal["question", "requirement", "match"]
+    entity_id: str
+    reviewer: str = Field(min_length=1)
+    reviewed_at_utc: datetime
+    payload: dict
+    evidence_url: str | None = None
+    evidence_locator: str | None = None
+    notes: str = ""
+
+    @model_validator(mode="after")
+    def validate_review(self):
+        if self.reviewed_at_utc.utcoffset() is None or self.reviewed_at_utc.utcoffset().total_seconds() != 0:
+            raise ValueError("review time must be UTC aware")
+        if self.entity_type == "match" and self.payload.get("judgment") == "usable":
+            from urllib.parse import urlparse
+            parsed = urlparse(self.evidence_url or "")
+            if parsed.scheme not in ("https", "http") or not parsed.netloc or not self.evidence_locator:
+                raise ValueError("usable requires actual dataset evidence URL and locator")
         return self

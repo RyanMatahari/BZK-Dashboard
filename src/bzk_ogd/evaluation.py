@@ -101,6 +101,7 @@ def precision_at_five(candidates: pd.DataFrame, labels: pd.DataFrame, requiremen
         relevant = sum(j == "usable" for j in selected)
         per_query.append({"requirement_id": identifier, "retrieved": len(rows), "usable": relevant,
                           "precision_at_5": relevant / 5, "has_usable": relevant > 0,
+                          "top_1_usable": selected[0] == "usable",
                           "insufficient_information": selected.count("insufficient_information")})
     return {"status": "EVALUATED" if per_query else "NOT_EVALUATED", "denominator_per_query": 5,
             "definition": "Only usable is relevant. Fewer than 5 retrieved candidates are padded as nonrelevant. Unlabelled candidate queries excluded, not scored zero; abstentions reported separately.",
@@ -108,4 +109,45 @@ def precision_at_five(candidates: pd.DataFrame, labels: pd.DataFrame, requiremen
             "queries_incomplete": incomplete, "queries_abstained": abstained,
             "mean_precision_at_5": sum(q["precision_at_5"] for q in per_query) / len(per_query) if per_query else None,
             "fraction_with_usable": sum(q["has_usable"] for q in per_query) / len(per_query) if per_query else None,
+            "top_1_usable_rate": sum(q["top_1_usable"] for q in per_query) / len(per_query) if per_query else None,
+            "candidate_coverage": (len(set(requirement_ids)) - abstained) / len(set(requirement_ids)) if requirement_ids else None,
             "per_query": per_query}
+
+
+def requirement_metrics(predictions: pd.DataFrame, labels: pd.DataFrame) -> dict:
+    """Exact slot agreement; no fabricated partial credit or unlabelled negatives."""
+    from .extraction import SLOT_FIELDS
+    if labels.requirement_id.duplicated().any() or predictions.requirement_id.duplicated().any():
+        raise ValueError("duplicate requirement IDs")
+    if not set(labels.requirement_id) <= set(predictions.requirement_id):
+        raise ValueError("reference labels include requirements outside frozen predictions")
+    results = {}
+
+    def normalize(value):
+        if value is None or str(value).strip().casefold() in ("unknown", "null", "unspecified", "none"):
+            return None
+        return " ".join(str(value).casefold().split())
+
+    for field in ("indicator", *SLOT_FIELDS, "requires_multiple_datasets"):
+        if field not in labels or field not in predictions:
+            continue
+        annotated = labels[labels[field] != ""]
+        merged = predictions[["requirement_id", field]].merge(annotated[["requirement_id", field]], on="requirement_id", suffixes=("_prediction", "_reference"), validate="one_to_one")
+        n = len(merged)
+        correct = sum(normalize(getattr(row, field + "_prediction")) == normalize(getattr(row, field + "_reference")) for row in merged.itertuples())
+        results[field] = {"n": n, "exact_agreement": correct / n if n else None,
+                          "status": "EVALUATED" if n else "NOT_EVALUATED"}
+    return results
+
+
+def extraction_precision(labels: pd.DataFrame) -> dict:
+    if "is_valid_question" not in labels:
+        return {"status": "NOT_EVALUATED", "n": 0}
+    values = labels.is_valid_question
+    if not set(values) <= {"", "yes", "no", "uncertain"}:
+        raise ValueError("invalid extraction validity label")
+    n = int(values.isin(["yes", "no"]).sum())
+    return {"status": "EVALUATED" if n else "NOT_EVALUATED", "n": n,
+            "precision": int((values == "yes").sum()) / n if n else None,
+            "uncertain": int((values == "uncertain").sum()),
+            "recall": None, "recall_note": "Requires independently annotated full-document question spans; not inferred from extracted candidates"}
